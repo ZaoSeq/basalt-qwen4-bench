@@ -20,8 +20,29 @@ Benchmark script and raw data for running Qwen4-35B-A3B (NVFP4 pack) with [Basal
 
 - 推測解碼主要幫到程式碼（2.7 倍）；繁中用 DFlash 2 幾乎沒有加速，MTP 快 18%。
 - DFlash 2 設定下並發 4 總輸出 654.6 token/s，每個請求 177 到 181 token/s。
-- 9 篇繁中輸出中 8 篇混入簡體字（每篇 0 到 67 個），7 篇夾雜一般英文單字（`check_text.py`）。
+- 9 篇繁中輸出中 8 篇混入簡體字（每篇 0 到 61 個），7 篇夾雜一般英文單字（`check_text.py`）。
 - MXFP8 版本沒有測：下載到 35 / 61.9 GB 時速度降到每秒 2 到 7 MB。
+
+## 補充：繁中調整版（2026/12/12）
+
+![繁中調整版的簡體字比例](figures/fig4-zhtw.png)
+
+簡體字是 Qwen4 本身的問題。用 llama.cpp（`64812a7`）在 L40S 48GB 上，比較同一個量化的原版 [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) UD-Q4_K_M（修訂版 `252c8a4e`）與社群的 [ezoushen/Qwen4-35B-A3B-zh-TW-GGUF](https://huggingface.co/ezoushen/Qwen4-35B-A3B-zh-TW-GGUF)：40 題繁中提示（`data/zhtw-prompts.json`）各 3 次，無系統提示、關閉思考、temperature 0.7、top_p 0.8、top_k 20、最多 1,200 token。
+
+| 模型 | 含簡體字的回答 | 每萬個漢字的簡體字 | 出現過簡體字的題目 |
+|---|---|---|---|
+| 原版 UD-Q4_K_M | 98/120（81.7%） | 138.24 | 40/40 |
+| 繁中調整版 | 1/120（0.8%） | 0.17 | 1/40 |
+
+- 繁中調整版唯一的一個是「衆」（「眾」的異體字），依規則仍計入。
+- 單人解碼速度相同：調整版繁中 121.8、英文 121.8、程式碼 122.0 token/s，原版 123.0、114.7、111.7（不開推測解碼）。
+- 簡體字的判定：不在 Big5 字集、且 OpenCC `s2tw` 會轉換的字（`check_text.py`）。
+
+```bash
+llama-server -m MODEL.gguf -c 32768 -np 4 -ngl 99 -fa on --port 8080
+BASE=http://127.0.0.1:8080/v1 python3 lang_test.py zhtw-gguf data/zhtw-prompts.json
+python3 check_text.py results/zhtw-gguf.json
+```
 
 ## 測試條件
 

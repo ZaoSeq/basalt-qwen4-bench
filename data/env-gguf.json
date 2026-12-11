@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-12",
+ "machine": {
+  "gpu": "NVIDIA L40S 48GB",
+  "power_limit_w": 350,
+  "driver": "580.178.04",
+  "cuda_toolkit": "12.9",
+  "cpu": "Intel Xeon Platinum 8558, 11 vCPU",
+  "ram_gb": 222,
+  "region": "Taiwan, datacenter",
+  "os": "Ubuntu 24.04.1 LTS"
+ },
+ "software": {
+  "engine": "llama.cpp 64812a7 (2026-12-11), built with -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=89",
+  "launch": "llama-server -m MODEL -c 32768 -np 4 -ngl 99 -fa on --host 127.0.0.1 --port 8080",
+  "vram_used_mib_after_load": 23351
+ },
+ "models": {
+  "zhtw-gguf": "ezoushen/Qwen4-35B-A3B-zh-TW-GGUF, Qwen4-35B-A3B-zh-TW-UD-Q4_K_M.gguf, 35,184,587,584 bytes, SHA-256 0005503b048ffee8fcea9892b7be143fd8a99f5e0a164928d7f5813b8d18be37",
+  "stock-gguf": "unsloth/Qwen4-35B-A3B-GGUF revision 252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c, UD-Q4_K_M (2 shards, 35,184,587,040 bytes)"
+ },
+ "notes": [
+  "Language test: lang_test.py, 40 prompts in zhtw-prompts.json x 3 runs, 4 requests in parallel, no system prompt, enable_thinking=false, temperature 0.7, top_p 0.8, top_k 20, presence_penalty 0, max_tokens 1200.",
+  "Speed test: bench.py (same as the Basalt runs), temperature 0.7, max 512 tokens, thinking off, no speculative decoding.",
+  "Simplified character: not encodable in Big5 and changed by OpenCC s2tw (check_text.py).",
+  "Concurrency 2 in the speed files was lower than concurrency 1 for both models; not investigated."
+ ]
+}
